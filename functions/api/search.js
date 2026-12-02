@@ -1,7 +1,7 @@
 import {handle,bounded,Failure} from "../../server/common.mjs";
 import {retrieve,order} from "../../server/lyrics.mjs";
 import {useful,rank} from "../../pages/search.mjs";
-import catalog from "../../catalog.json" with {type:"json"};
+import catalog from "../../server/catalog.cjs";
 export function onRequestPost({request,env}) {
   return handle(async()=>{
     const bytes=await bounded(request,4096);
