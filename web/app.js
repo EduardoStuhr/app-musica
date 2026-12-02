@@ -62,7 +62,8 @@ el("record").onclick = async () => {
   }
 };
 
-fetch("/api/config").then(response => response.json()).then(config => {
+const onPages = document.documentElement.dataset.host === "pages";
+if (!onPages) fetch("/api/config").then(response => response.json()).then(config => {
   el("external-option").hidden = !config.external_available;
   el("external").disabled = !sample;
 }).catch(() => {});
@@ -83,6 +84,24 @@ function showCandidates(title, songs) {
   el("result").append(heading, list);
 }
 
+let catalog;
+async function searchMusic(words, context) {
+  if (onPages) {
+    const {rank, readNotes} = await import("./search.mjs");
+    if (!catalog) {
+      const response = await fetch("./catalog.json");
+      if (!response.ok) throw new Error("Não foi possível carregar o catálogo.");
+      catalog = await response.json();
+    }
+    return {local: rank(catalog, await readNotes(sample), words, context), external: []};
+  }
+  const query = new URLSearchParams({words, context, external: !!sample && el("external").checked});
+  const response = await fetch("/api/search?" + query, {method:"POST", body:sample});
+  const data = await response.json();
+  if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Verifique as pistas.");
+  return data;
+}
+
 el("search").onsubmit = async event => {
   event.preventDefault();
   if (recording || el("record").disabled) return;
@@ -96,10 +115,7 @@ el("search").onsubmit = async event => {
   el("controls").disabled = true;
   output.textContent = "Buscando…";
   try {
-    const query = new URLSearchParams({words, context, external: !!sample && el("external").checked});
-    const response = await fetch("/api/search?" + query, {method:"POST", body:sample});
-    const data = await response.json();
-    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Verifique as pistas.");
+    const data = await searchMusic(words, context);
     output.replaceChildren();
     showCandidates("No catálogo local", data.local);
     showCandidates("No ACRCloud", data.external);

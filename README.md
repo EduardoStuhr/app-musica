@@ -2,6 +2,10 @@
 
 Uma prova de conceito para encontrar uma música mesmo quando você só consegue assobiar a melodia ou lembrar algumas palavras. Roda localmente sem chave de API. A interface e as instruções estão em português.
 
+## Cloudflare Pages
+
+A publicação usa a branch `main`, o comando `node pages/build.mjs` e a pasta de saída `dist`. O navegador decodifica os primeiros 15 segundos de áudio e compara a melodia e as pistas de texto com as três músicas do catálogo. A gravação fica no dispositivo. O ACRCloud continua disponível na versão com servidor descrita abaixo.
+
 ## Rodar no computador
 
 Requer Python 3.12, FFmpeg disponível no terminal e um navegador com suporte a áudio.
