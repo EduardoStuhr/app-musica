@@ -87,3 +87,18 @@ test("Melodia sintética transposta identifica os três temas",()=>{
     assert.equal(rank(catalog,pitches(pcm),"","")[0]?.id,s.id);
   }
 });
+test("Function de áudio encaminha um WAV válido e distingue cota de nenhum resultado",async t=>{
+  const upstream=t.mock.method(globalThis,"fetch",async(url,init)=>{
+    assert.equal(init.redirect,"manual");assert.ok(init.body instanceof FormData);
+    return Response.json({status:{code:1001}});
+  });
+  const invoke=()=>audio({request:request(wav,"audio/wav"),env});
+  assert.deepEqual(await (await invoke()).json(),{songs:[]});
+  upstream.mock.mockImplementation(reply({status:{code:3003}}));
+  const res=await invoke();assert.equal(res.status,429);assert.equal((await res.json()).code,"quota");
+});
+test("Function de letras preserva candidata local quando o provedor falha",async t=>{
+  t.mock.method(globalThis,"fetch",async()=>new Response("",{status:503}));
+  const res=await search({request:request('{"words":"beethoven"}',"application/json"),env:{MUSIXMATCH_API_KEY:"fixture"}});
+  const data=await res.json();assert.equal(data.lyricsStatus,"upstream");assert.equal(data.local[0].id,"ode-alegria");
+});

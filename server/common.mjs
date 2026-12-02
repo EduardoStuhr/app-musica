@@ -30,7 +30,7 @@ export async function bounded(request,max) {
 export async function providerJSON(url,init,send=fetch) {
   const signal=AbortSignal.timeout(10000);
   try {
-    const res=await send(url,{...init,signal,redirect:"error"});
+    const res=await send(url,{...init,signal,redirect:"manual"});
     if ([401,403].includes(res.status)) throw new Failure("auth","O provedor recusou a credencial.",502);
     if ([402,429].includes(res.status)) throw new Failure("quota","O limite do provedor foi atingido.",429);
     if (!res.ok) throw new Failure("upstream","Provedor temporariamente indisponível.",502);
