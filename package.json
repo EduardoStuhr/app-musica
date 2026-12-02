@@ -1,0 +1,1 @@
+{"name":"memoria-musical","private":true,"type":"module","scripts":{"build":"node pages/build.mjs","test":"node --test tests/*.test.mjs"}}

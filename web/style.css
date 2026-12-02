@@ -27,3 +27,9 @@ audio {max-width:100%;vertical-align:middle}
 details {margin-top:1.3rem;padding:.8rem 0;border-top:1px solid #c4c8b8}
 button:disabled {opacity:.55;cursor:wait}
 [hidden],#audio-status:empty {display:none}
+fieldset h2 {font:600 1.15rem/1.4 system-ui;margin:1.4rem 0 .4rem}
+fieldset legend {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#result li {padding:.65rem 0;border-bottom:1px solid #c4c8b8}
+#result li button,#result li a {display:inline-block;margin:.55rem .6rem 0 0;font-size:.88rem}
+#result a {color:var(--green)}
+#lyrics-status,#provider-status {display:block;margin-top:.55rem}

@@ -1,60 +1,49 @@
 # Memória Musical
 
-Uma prova de conceito para encontrar uma música mesmo quando você só consegue assobiar a melodia ou lembrar algumas palavras. Roda localmente sem chave de API. A interface e as instruções estão em português.
+Encontre uma música por palavras lembradas, pistas de contexto e canto. [Abrir o app](https://app-musica.pages.dev)
+
+## Buscar
+
+Em **Escrever um trecho**, experimente `sonnez matines`, `hino alegria` ou o nome de um artista. A demonstração inclui três temas, com títulos alternativos, frases, etiquetas e sequências de notas. O ranking normaliza o texto, compara palavras e grafia em janelas de tamanho variável e dá um reforço ao contexto. Uma pista de contexto isolada pode sugerir um tema da demonstração. Uma pista contraditória não elimina uma boa correspondência.
+
+Em **Cantar ou assobiar**, grave ou escolha um arquivo de até 4 MB. Ouça o trecho e, para reconhecimento externo, marque a opção de envio ao ACRCloud. O navegador decodifica o áudio, renderiza em mono a 16 kHz, corta em 15 segundos e gera WAV PCM de 16 bits. O app guarda a preparação e o resultado do áudio apenas em memória até trocar ou remover o trecho. Erros permitem nova tentativa. O formulário apresenta até cinco sugestões com origem e evidências. A confirmação fica na página.
 
 ## Cloudflare Pages
 
-A publicação usa a branch `main`, o comando `node pages/build.mjs` e a pasta de saída `dist`. O navegador decodifica os primeiros 15 segundos de áudio e compara a melodia e as pistas de texto com as três músicas do catálogo. A gravação fica no dispositivo. O ACRCloud continua disponível na versão com servidor descrita abaixo.
+Branch `main`, comando `node pages/build.mjs`, saída `dist` e diretório raiz do repositório. O Cloudflare compila `functions/api/` separadamente do conteúdo público. Após alterar variáveis de produção, publique uma nova implantação para aplicá-las.
 
-## Rodar no computador
-
-Requer Python 3.12, FFmpeg disponível no terminal e um navegador com suporte a áudio.
-
-```sh
-git clone https://github.com/EduardoStuhr/app-musica.git
-cd app-musica
-python -m venv .venv
-```
-
-Ative o ambiente virtual com `source .venv/bin/activate` no macOS ou Linux, ou `.venv\Scripts\activate` no Prompt de Comando do Windows. Execute na pasta do projeto:
-
-```sh
-python -m pip install -r requirements.txt
-python -m uvicorn app:app --no-access-log
-```
-
-Abra [localhost:8000](http://localhost:8000). Digite **frere jaques** e acrescente **sinos** como contexto. O resultado esperado é **Frère Jacques**, com as duas pistas indicadas. Para testar o microfone, grave a primeira frase de **Brilha, Brilha, Estrelinha** e clique em **Buscar música**. Também é possível escolher um arquivo. Em outro dispositivo, o navegador exige HTTPS para acessar o microfone.
-
-## O que está implementado
-
-| Entrada | Como funciona |
+| Binding de produção | Função |
 | --- | --- |
-| Canto, assobio ou arquivo | O FFmpeg extrai até 15 s em mono a 16 kHz. O motor estima notas por autocorrelação e compara intervalos melódicos por alinhamento dinâmico. |
-| Palavras lembradas | A busca compara trechos aproximados com títulos e frases do catálogo, ignorando acentos e diferenças entre maiúsculas e minúsculas. |
-| Contexto | As pistas são comparadas com as etiquetas de cada tema, por exemplo, “orquestra” e “sinos”. |
-| Várias pistas | Reciprocal Rank Fusion combina os rankings locais e cada resultado mostra as pistas encontradas. Quando nenhum sinal atinge o limiar, a busca retorna vazia. |
+| `ACRCLOUD_HOST` | Host de identificação do projeto `kisestudios`, `identify-us-west-2.acrcloud.com`. |
+| `ACRCLOUD_ACCESS_KEY`, `ACRCLOUD_ACCESS_SECRET` | Secrets de acesso e assinatura. O segundo corresponde a **Secret Key**. |
+| `MUSIXMATCH_API_KEY` | Secret de uma conta licenciada para pesquisar letras por conteúdo. |
+| `MUSIXMATCH_COMPARE_TEXT` | Opcional. Configure `1` apenas quando o contrato permitir buscar e processar a letra. |
 
-O arquivo `catalog.json` contém temas de **Brilha, Brilha, Estrelinha**, **Frère Jacques** e **Ode à Alegria**. O motor local compara notas com esses trechos cadastrados. A aplicação processa o áudio em memória e a busca pode ser refinada mantendo o mesmo trecho na página.
+**GET /api/config** informa somente a presença de configuração. **POST /api/search** recebe JSON com `words` e `context` (até 180 caracteres por campo), consulta as demonstrações e, quando disponível, recupera candidatas pelo parâmetro oficial `q_lyrics` do Musixmatch. A ordenação mantém IDs de faixa e versões. O modo opcional compara janelas de linhas em memória para as três primeiras candidatas. Nenhuma letra é guardada ou devolvida ao navegador. Confirme os direitos de uso e atribuição para o seu plano antes de ativar o serviço. [Especificação do Musixmatch](https://github.com/musixmatch/musixmatch-sdk/blob/master/swagger/swagger.json) · [Termos da API](https://www.musixmatch.com/apiterms/)
 
-## Consultar o ACRCloud (opcional)
+**POST /api/identify** recebe o corpo binário `audio/wav` no formato canônico emitido pelo cliente. A Function valida o cabeçalho, duração, volume mínimo e tamanho durante a leitura. Assina o multipart com Web Crypto e envia para o host do binding. Retorna candidatas de `humming` e `music` mantendo a ordem de cada modalidade, IDs, versão, pontuação original e links construídos a partir de IDs de plataforma válidos. A interface não converte a pontuação em probabilidade. A aplicação não persiste o áudio. [Contrato ACRCloud](https://docs.acrcloud.com/reference/identification-api/identification-api) · [Humming](https://docs.acrcloud.com/reference/identification-api/metadata/humming) · [Gravações](https://docs.acrcloud.com/reference/identification-api/metadata/music)
 
-Configure um projeto ACRCloud habilitado para *Humming Recognition*. Copie `.env.example` para `.env`, preencha o hostname de identificação fornecido pelo serviço (sem `https://`), a chave de acesso e o segredo. Instale o leitor de arquivos de ambiente e reinicie o servidor:
+## Executar e testar
 
-```sh
-python -m pip install python-dotenv
-python -m uvicorn app:app --env-file .env --no-access-log
-```
-
-Ao marcar a opção do ACRCloud e buscar com áudio, o servidor envia somente o trecho convertido ao provedor. Os candidatos do serviço aparecem em uma lista própria. As letras digitadas e as pistas de contexto consultam apenas o catálogo local. O áudio bruto não é gravado pelo app. As pistas textuais seguem na query da API; desative o registro de URLs também em qualquer proxy usado durante os testes.
-
-[Referência da API de identificação](https://docs.acrcloud.com/reference/identification-api/identification-api) · [Formato dos resultados de humming](https://docs.acrcloud.com/reference/identification-api/metadata/humming)
-
-## Testes e limites da prova de conceito
+Use Node 22.12 ou superior para os testes. O build não requer pacotes adicionais.
 
 ```sh
-python -m unittest discover -s tests -v
+npm test
+npm run build
+npx wrangler pages dev dist
+node evaluation/run.mjs
 ```
 
-Os testes passam arquivos WAV sintéticos transpostos pelo endpoint real, incluindo o FFmpeg. Também cobrem buscas por palavras e contexto, silêncio, arquivos inválidos, limite de tamanho e envio opcional ao provedor. O teste do adaptador usa transporte HTTP simulado. Ainda faltam medições com vozes e assobios humanos e com o serviço externo ativo.
+Para testar serviços externos localmente, use os bindings em um arquivo privado `.dev.vars` na raiz. A prévia Wrangler executa as Functions. Um servidor de arquivos serve somente a interface.
 
-Para a próxima avaliação, use gravações autorizadas, registre a música esperada antes da consulta e compare a primeira tentativa com uma segunda pista. Meça Top-1, Top-3, ausência de resposta e latência por modalidade. Esta versão inicial usa FastAPI e uma página estática, sem banco de dados. Persistência de sessões, catálogo ampliado e benchmark com repertório brasileiro ficam para a próxima etapa.
+A implementação original com Python 3.12 e FFmpeg continua disponível para experimentos locais. Ative um ambiente virtual, rode `python -m pip install -r requirements.txt` e `python -m uvicorn app:app --no-access-log`. Abra [localhost:8000](http://localhost:8000). Os testes Python rodam com `python -m unittest discover -s tests -v`. O adaptador Musixmatch e a integração publicada de áudio são implementados nas Pages Functions.
+
+## Avaliação reproduzível
+
+As expectativas estão em [evaluation/cases.json](evaluation/cases.json). O script separa acerto na primeira posição, acerto entre os três primeiros, falsos positivos sobre casos negativos e latência por consulta. O conjunto local é pequeno e serve como regressão. Os testes do adaptador usam respostas simuladas, incluindo erro de autenticação, cota, timeout e ausência de resultado.
+
+Para avaliar a pista da captura, rode `node evaluation/run.mjs lyrics https://app-musica.pages.dev` com Musixmatch configurado. A expectativa registrada é *Burnt Matches*, de LEAP. [Referência da letra](https://lyricstranslate.com/en/leap-burnt-matches-lyrics)
+
+O exemplo de canto usa **Happy Birthday Gerard**, de Celestianpower, liberado pelo autor em domínio público. Em **Como funciona a identificação?**, escolha **Carregar exemplo de canto**, ouça, marque o envio ao ACRCloud e busque. A pista textual deve ficar vazia. Registre título sugerido, modalidade, posição, duração da consulta e eventual ausência de resultado. Avalie a composição *Happy Birthday* separadamente da identidade da gravação. O arquivo do Wikimedia não acompanha o repositório. [Fonte, autoria e permissão](https://commons.wikimedia.org/wiki/File:Happy_Birthday_Gerard.ogg)
+
+Para repetir pelo endpoint, converta a gravação autorizada para PCM mono a 16 kHz nos primeiros 15 segundos e use o cabeçalho canônico de 44 bytes (por exemplo, com o módulo Python `wave`). Com `happy-birthday-gerard.wav` no diretório atual, rode `node evaluation/run.mjs humming https://app-musica.pages.dev`. A avaliação de gravação comercial requer uma amostra com autorização separada. O script nunca considera falha do provedor como acerto ou ausência de música.

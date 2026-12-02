@@ -1,5 +1,108 @@
 [
-  {"title":"Brilha, Brilha, Estrelinha","artist":"Tradicional","phrases":["brilha brilha estrelinha","twinkle twinkle little star"],"tags":["estrela","infantil","ninar"],"notes":[60,60,67,67,69,69,67,65,65,64,64,62,62,60]},
-  {"title":"Frère Jacques","artist":"Tradicional","phrases":["frère jacques frère jacques dormez vous","frei martinho frei martinho","sonnez les matines"],"tags":["sinos","francês","infantil","cânone"],"notes":[60,62,64,60,60,62,64,60,64,65,67,64,65,67]},
-  {"title":"Ode à Alegria","artist":"Ludwig van Beethoven","phrases":["ode a alegria","hino a alegria","ode to joy"],"tags":["orquestra","clássica","sinfonia","beethoven"],"notes":[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62]}
+  {
+    "title": "Brilha, Brilha, Estrelinha",
+    "artist": "Tradicional",
+    "phrases": [
+      "brilha brilha estrelinha",
+      "twinkle twinkle little star"
+    ],
+    "tags": [
+      "estrela",
+      "infantil",
+      "ninar"
+    ],
+    "notes": [
+      60,
+      60,
+      67,
+      67,
+      69,
+      69,
+      67,
+      65,
+      65,
+      64,
+      64,
+      62,
+      62,
+      60
+    ],
+    "id": "estrelinha",
+    "aliases": [
+      "Twinkle Twinkle Little Star"
+    ]
+  },
+  {
+    "title": "Frère Jacques",
+    "artist": "Tradicional",
+    "phrases": [
+      "frère jacques frère jacques dormez vous",
+      "frei martinho frei martinho",
+      "sonnez les matines"
+    ],
+    "tags": [
+      "sinos",
+      "francês",
+      "infantil",
+      "cânone"
+    ],
+    "notes": [
+      60,
+      62,
+      64,
+      60,
+      60,
+      62,
+      64,
+      60,
+      64,
+      65,
+      67,
+      64,
+      65,
+      67
+    ],
+    "id": "frere-jacques",
+    "aliases": [
+      "Frei Martinho",
+      "Brother John"
+    ]
+  },
+  {
+    "title": "Ode à Alegria",
+    "artist": "Ludwig van Beethoven",
+    "phrases": [
+      "ode a alegria",
+      "hino a alegria",
+      "ode to joy"
+    ],
+    "tags": [
+      "orquestra",
+      "clássica",
+      "sinfonia",
+      "beethoven"
+    ],
+    "notes": [
+      64,
+      64,
+      65,
+      67,
+      67,
+      65,
+      64,
+      62,
+      60,
+      60,
+      62,
+      64,
+      64,
+      62,
+      62
+    ],
+    "id": "ode-alegria",
+    "aliases": [
+      "Hino à Alegria",
+      "Ode to Joy"
+    ]
+  }
 ]

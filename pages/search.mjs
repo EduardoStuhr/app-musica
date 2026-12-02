@@ -56,8 +56,11 @@ export function pitches(signal) {
   return notes;
 }
 
-const fold = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-  .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+export const fold = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "")
+  .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const common = new Set("de da do das dos e a o os as que the of in is to i you me my la le les uma um musica music song banda grupo tradicional".split(" "));
+const terms = text => fold(text).split(" ").filter(t => t.length > 1 && !common.has(t));
+export const useful = query => terms(query).some(t => t.length >= 3);
 
 function similarity(a, b) {
   let prev = Array.from({length:b.length+1}, (_, i) => i);
@@ -71,48 +74,53 @@ function similarity(a, b) {
   return 1 - prev[b.length] / Math.max(a.length, b.length, 1);
 }
 
-function phraseScore(query, options) {
-  const key = fold(query);
-  if (key.length < 3) return 0;
-  const size = key.split(" ").length;
-  return Math.max(...options.flatMap(option => {
-    const words = fold(option).split(" ");
-    return words.map((_, i) => similarity(key, words.slice(i, i + size).join(" ")));
-  }));
+// Combine spelling and ordered windows; stop words can disappear from a remembered line.
+export function phraseScore(query, options) {
+  const key = terms(query);
+  if (!useful(query) || !key.length) return 0;
+  let best = 0;
+  for (const option of options) {
+    const words = terms(option);
+    for (let start = 0; start < words.length; start++) {
+      for (let n = Math.max(1,key.length-2); n <= key.length+2 && start+n <= words.length; n++) {
+        const window = words.slice(start,start+n);
+        const remaining = [...window];
+        let sum = 0;
+        for (const word of key) {
+          const match = remaining.map(t => similarity(word,t));
+          const value = Math.max(0,...match);
+          if (value >= (word.length <= 3 ? 1 : 0.72)) {
+            sum += value;
+            remaining.splice(match.indexOf(value),1);
+          }
+        }
+        const coverage = sum/key.length;
+        if (coverage < 0.67) continue;
+        best = Math.max(best, 0.6*coverage + 0.4*similarity(key.join(" "),window.join(" ")));
+      }
+    }
+  }
+  return best;
+}
+
+export function contextHint(context, tags) {
+  return terms(context).some(t => t.length >= 3 && tags.some(tag => terms(tag).includes(t)));
 }
 
 export function rank(catalog, notes, words, context) {
-  const songs = catalog.map(song => ({title:song.title, artist:song.artist, score:0, signals:[]}));
-  const clues = [
-    ["Palavras", catalog.map(s => phraseScore(words, [s.title,...s.phrases])), 0.71],
-    ["Contexto", catalog.map(s => phraseScore(context, s.tags)), 0.71],
-    ["Melodia", catalog.map(s => -distance(notes, s.notes)), -0.85]
-  ];
-  for (const [label, scores, threshold] of clues) {
-    scores.map((value,i) => ({value,i})).filter(item => item.value >= threshold)
-      .sort((a,b) => b.value - a.value).forEach(({i}, pos) => {
-        songs[i].score += 1 / (61 + pos);
-        songs[i].signals.push(label);
-      });
+  const results = [];
+  for (const song of catalog) {
+    const signals = [];
+    const textScore = phraseScore(words,[song.title,song.artist,...(song.aliases || []),...song.phrases]);
+    const melody = distance(notes,song.notes);
+    const hint = contextHint(context,[...song.tags,song.artist]);
+    if (textScore >= 0.79) signals.push("Palavras");
+    if (melody <= 0.85) signals.push("Melodia");
+    if (!signals.length && (words.trim() || notes.length || !hint)) continue;
+    if (hint) signals.push("Contexto");
+    const score = (signals.includes("Palavras") ? textScore : 0) +
+      (signals.includes("Melodia") ? 1 - melody/3 : 0) + (hint ? 0.12 : 0);
+    results.push({id:song.id,title:song.title,artist:song.artist,source:"Demonstração local",signals,score});
   }
-  return songs.filter(song => song.score).sort((a,b) => b.score - a.score);
-}
-
-export async function readNotes(blob) {
-  if (!blob) return [];
-  const audio = new OfflineAudioContext(1, 1, 8000);
-  let decoded;
-  try {
-    decoded = await audio.decodeAudioData(await blob.arrayBuffer());
-  } catch {
-    throw new Error("O navegador não conseguiu ler o áudio. Tente um WAV ou grave pelo microfone.");
-  }
-  if (decoded.duration < 1) throw new Error("Envie pelo menos um segundo de áudio.");
-  const length = Math.min(decoded.length, 15 * 8000);
-  const mono = new Float32Array(length);
-  for (let c = 0; c < decoded.numberOfChannels; c++) {
-    const data = decoded.getChannelData(c);
-    for (let i = 0; i < length; i++) mono[i] += data[i] / decoded.numberOfChannels;
-  }
-  return pitches(mono);
+  return results.sort((a,b)=>b.score-a.score);
 }

@@ -1,0 +1,12 @@
+[
+  {"words":"hino alegria","expected":"Ode à Alegria","scope":"local"},
+  {"words":"sonnez matines","expected":"Frère Jacques","scope":"local"},
+  {"words":"Beethoven","expected":"Ode à Alegria","scope":"local"},
+  {"words":"","context":"música clássica","expected":"Ode à Alegria","scope":"local"},
+  {"words":"frere jaques","context":"sinos","expected":"Frère Jacques","scope":"local"},
+  {"words":"radar de aeroporto","expected":null,"scope":"local"},
+  {"words":"música da banda","expected":null,"scope":"local"},
+  {"words":"old habits no resting place","context":"BANDA INGESA","expected":"Burnt Matches","artist":"LEAP","scope":"lyrics"},
+  {"audio":"happy-birthday-gerard.wav","expected":"Happy Birthday","source":"https://commons.wikimedia.org/wiki/File:Happy_Birthday_Gerard.ogg","scope":"humming"},
+  {"audio":"gravacao-autorizada.wav","expected":"Burnt Matches","artist":"LEAP","scope":"music"}
+]
