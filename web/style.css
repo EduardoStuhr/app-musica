@@ -1,0 +1,29 @@
+:root {font: 17px/1.5 system-ui,sans-serif;color:#252b25;background:#faf8f0;--green:#204b3a}
+* {box-sizing:border-box}
+body {margin:0}
+header {display:flex;align-items:center;gap:.7rem;border-bottom:1px solid #c4c8b8;padding:1rem max(5vw,calc((100vw - 58rem)/2));font-weight:700;white-space:nowrap}
+header span {background:var(--green);color:#eff8ca;border-radius:50%;width:2.2rem;text-align:center;line-height:2.2rem}
+main {width:min(38rem,92vw);margin:clamp(2rem,7vh,5rem) auto}
+h1 {font:500 clamp(2.6rem,7vw,4.5rem)/1 Georgia,serif;letter-spacing:-.055em;margin:0}
+.intro {color:#495649;margin:1rem 0 2rem}
+form {background:#fffef9;border:1px solid #c6cdbd;padding:clamp(1rem,4vw,2rem);border-radius:1.2rem}
+fieldset {border:0;padding:0;margin:0;min-width:0}
+legend,label[for] {display:block;font-weight:650;margin-bottom:.45rem}
+label[for] {margin-top:1.1rem}
+button,.upload,summary {cursor:pointer}
+button,.upload {font:inherit;font-weight:600;border-radius:.6rem;padding:.65rem 1rem;border:1px solid #a4afa0;background:#fffef9;color:#253f32}
+#record,.submit {color:#fff;background:var(--green);border-color:var(--green)}
+.audio-row {display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.45rem}
+.upload {position:relative;overflow:hidden}
+.upload input {position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+:focus-visible,.upload:focus-within {outline:3px solid #a85e17;outline-offset:3px}
+small {color:#566455}
+input[type=text] {width:100%;font:inherit;border:1px solid #919d8f;border-radius:.55rem;padding:.65rem}
+.submit {margin-top:1.3rem;width:100%}
+#external-option {margin-top:1rem}
+audio {max-width:100%;vertical-align:middle}
+#result li {margin:.6rem 0}
+#result small {display:block}
+details {margin-top:1.3rem;padding:.8rem 0;border-top:1px solid #c4c8b8}
+button:disabled {opacity:.55;cursor:wait}
+[hidden],#audio-status:empty {display:none}

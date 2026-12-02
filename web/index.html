@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Memória Musical</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<header><span aria-hidden="true">♫</span> Memória Musical</header>
+<main>
+  <h1>Que música era aquela?</h1>
+  <p class="intro">Cante, assobie ou escreva o que ficou na memória.</p>
+  <form id="search">
+    <fieldset id="controls">
+      <legend>Sua melodia</legend>
+      <div class="audio-row">
+        <button type="button" id="record">Gravar trecho</button>
+        <label class="upload">Escolher áudio<input id="file" type="file" accept="audio/*,video/webm"></label>
+      </div>
+      <small>Até 15 segundos · arquivo de até 4 MB</small>
+      <p id="audio-status" role="status"></p>
+      <div id="preview" hidden><audio controls></audio> <button type="button" id="clear">Remover áudio</button></div>
+      <label for="words">Quais palavras você lembra?</label>
+      <input type="text" id="words" maxlength="180" placeholder="Ex.: brila estrelinha">
+      <label for="context">Outra pista</label>
+      <input type="text" id="context" maxlength="180" placeholder="Ex.: orquestra">
+      <label id="external-option" hidden><input type="checkbox" id="external"> Consultar também o ACRCloud e enviar este áudio ao serviço.</label>
+      <button class="submit" id="submit">Buscar música</button>
+    </fieldset>
+  </form>
+  <section aria-live="polite" id="result"></section>
+  <details><summary>Quais músicas posso testar?</summary><p>O catálogo local contém <i>Brilha, Brilha, Estrelinha</i>, <i>Frère Jacques</i> e <i>Ode à Alegria</i>. Experimente cantar a primeira frase de uma delas.</p></details>
+</main>
+</body></html>
